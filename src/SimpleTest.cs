@@ -1,0 +1,190 @@
+using System;
+using Landonkea;
+
+namespace Landonkea.Tests
+{
+    /// <summary>
+    /// SimpleTest — Basic tests without NUnit dependency.
+    /// </summary>
+    class SimpleTest
+    {
+        private static int passed = 0;
+        private static int failed = 0;
+
+        static void Main(string[] args)
+        {
+            Console.WriteLine("=== StringUtils tests ===\n");
+
+            TestCapitalize();
+            TestCamelCase();
+            TestSnakeCase();
+            TestTruncate();
+            TestPalindrome();
+            TestCountOccurrences();
+
+            Console.WriteLine("\n=== ArrayUtils tests ===\n");
+
+            TestUnique();
+            TestChunk();
+            TestDifference();
+            TestIntersection();
+            TestReverse();
+            TestMax();
+            TestMin();
+
+            Console.WriteLine("\n========================================");
+            Console.WriteLine($"Results: {passed} passed, {failed} failed, {passed + failed} total");
+            Console.WriteLine("========================================");
+
+            if (failed > 0)
+                Environment.Exit(1);
+        }
+
+        static void AssertEqual<T>(T expected, T actual, string testName)
+        {
+            if (expected.Equals(actual))
+            {
+                Console.WriteLine($"  ✓ {testName}");
+                passed++;
+            }
+            else
+            {
+                Console.WriteLine($"  ✗ {testName}: expected '{expected}', got '{actual}'");
+                failed++;
+            }
+        }
+
+        static void AssertTrue(bool condition, string testName)
+        {
+            if (condition)
+            {
+                Console.WriteLine($"  ✓ {testName}");
+                passed++;
+            }
+            else
+            {
+                Console.WriteLine($"  ✗ {testName}: expected true, got false");
+                failed++;
+            }
+        }
+
+        static void AssertFalse(bool condition, string testName)
+        {
+            if (!condition)
+            {
+                Console.WriteLine($"  ✓ {testName}");
+                passed++;
+            }
+            else
+            {
+                Console.WriteLine($"  ✗ {testName}: expected false, got true");
+                failed++;
+            }
+        }
+
+        // ========== StringUtils tests ==========
+
+        static void TestCapitalize()
+        {
+            AssertEqual("Hello", StringUtils.Capitalize("hello"), "capitalize: lowercase");
+            AssertEqual("Hello", StringUtils.Capitalize("Hello"), "capitalize: already capitalized");
+            AssertEqual("", StringUtils.Capitalize(""), "capitalize: empty string");
+        }
+
+        static void TestCamelCase()
+        {
+            AssertEqual("helloWorld", StringUtils.CamelCase("hello world"), "camelCase: space separated");
+            AssertEqual("fooBarBaz", StringUtils.CamelCase("foo-bar-baz"), "camelCase: hyphen separated");
+            AssertEqual("helloWorld", StringUtils.CamelCase("hello_world"), "camelCase: underscore separated");
+        }
+
+        static void TestSnakeCase()
+        {
+            AssertEqual("hello_world", StringUtils.SnakeCase("helloWorld"), "snakeCase: camelCase");
+            AssertEqual("foo_bar_baz", StringUtils.SnakeCase("fooBarBaz"), "snakeCase: camelCase");
+            AssertEqual("hello_world", StringUtils.SnakeCase("hello-world"), "snakeCase: hyphen");
+        }
+
+        static void TestTruncate()
+        {
+            AssertEqual("Hello, ...", StringUtils.Truncate("Hello, World!", 10), "truncate: with ellipsis");
+            AssertEqual("Hi", StringUtils.Truncate("Hi", 10), "truncate: no truncation needed");
+            AssertEqual("Hello", StringUtils.Truncate("Hello", 8, "..."), "truncate: exact length");
+        }
+
+        static void TestPalindrome()
+        {
+            AssertTrue(StringUtils.IsPalindrome("racecar"), "palindrome: racecar");
+            AssertFalse(StringUtils.IsPalindrome("Hello"), "palindrome: Hello");
+            AssertTrue(StringUtils.IsPalindrome("Racecar"), "palindrome: case insensitive");
+        }
+
+        static void TestCountOccurrences()
+        {
+            AssertEqual(3, StringUtils.CountOccurrences("hello world", "l"), "countOccurrences: 3 l");
+            AssertEqual(3, StringUtils.CountOccurrences("aaa", "a"), "countOccurrences: 3 a");
+            AssertEqual(0, StringUtils.CountOccurrences("hello", "x"), "countOccurrences: 0 x");
+        }
+
+        // ========== ArrayUtils tests ==========
+
+        static void TestUnique()
+        {
+            int[] arr = { 1, 2, 2, 3, 3, 3 };
+            AssertEqual(3, ArrayUtils.Unique(arr).Length, "unique: 3 unique numbers");
+
+            string[] arr2 = { "a", "b", "a" };
+            AssertEqual(2, ArrayUtils.Unique(arr2).Length, "unique: 2 unique strings");
+        }
+
+        static void TestChunk()
+        {
+            int[] arr = { 1, 2, 3, 4, 5 };
+            var chunks = ArrayUtils.Chunk(arr, 2);
+            AssertEqual(3, chunks.Length, "chunk: 3 chunks");
+            AssertEqual(2, chunks[0].Length, "chunk: first chunk size 2");
+            AssertEqual(1, chunks[2].Length, "chunk: last chunk size 1");
+        }
+
+        static void TestDifference()
+        {
+            int[] arr1 = { 1, 2, 3, 4 };
+            int[] arr2 = { 2, 4 };
+            var diff = ArrayUtils.Difference(arr1, arr2);
+            AssertEqual(2, diff.Length, "difference: 2 elements");
+            AssertTrue(Array.Exists(diff, x => x == 1), "difference: contains 1");
+            AssertTrue(Array.Exists(diff, x => x == 3), "difference: contains 3");
+        }
+
+        static void TestIntersection()
+        {
+            int[] arr1 = { 1, 2, 3 };
+            int[] arr2 = { 2, 3, 4 };
+            var inter = ArrayUtils.Intersection(arr1, arr2);
+            AssertEqual(2, inter.Length, "intersection: 2 elements");
+            AssertTrue(Array.Exists(inter, x => x == 2), "intersection: contains 2");
+            AssertTrue(Array.Exists(inter, x => x == 3), "intersection: contains 3");
+        }
+
+        static void TestReverse()
+        {
+            int[] arr = { 1, 2, 3 };
+            var reversed = ArrayUtils.Reverse(arr);
+            AssertEqual(3, reversed[0], "reverse: first is 3");
+            AssertEqual(2, reversed[1], "reverse: second is 2");
+            AssertEqual(1, reversed[2], "reverse: third is 1");
+        }
+
+        static void TestMax()
+        {
+            int[] arr = { 1, 5, 3, 2, 4 };
+            AssertEqual(5, ArrayUtils.Max(arr), "max: 5");
+        }
+
+        static void TestMin()
+        {
+            int[] arr = { 1, 5, 3, 2, 4 };
+            AssertEqual(1, ArrayUtils.Min(arr), "min: 1");
+        }
+    }
+}
