@@ -11,6 +11,15 @@ namespace Landonkea.Tests
         private static int passed = 0;
         private static int failed = 0;
 
+        /// <summary>
+        /// Entry point: runs every test group for StringUtils and ArrayUtils, prints a summary,
+        /// and exits non-zero if anything failed.
+        /// </summary>
+        /// <remarks>
+        /// Why: this is a hand-rolled runner instead of NUnit/xUnit so the library has zero test
+        /// dependencies — anyone can run <c>dotnet run</c> without restoring a test framework.
+        /// The non-zero exit code on failure is what lets build.sh (or CI) detect a failing run.
+        /// </remarks>
         static void Main(string[] args)
         {
             Console.WriteLine("=== StringUtils tests ===\n");
@@ -40,46 +49,42 @@ namespace Landonkea.Tests
                 Environment.Exit(1);
         }
 
-        static void AssertEqual<T>(T expected, T actual, string testName)
+        /// <summary>
+        /// Record a pass or fail for one assertion and print its result. Extracted from
+        /// AssertEqual/AssertTrue/AssertFalse since all three only differed in the failure
+        /// message text — this keeps the passed/failed bookkeeping and console output in one
+        /// place instead of triplicated.
+        /// </summary>
+        /// <param name="ok">Whether the assertion held</param>
+        /// <param name="testName">Human-readable name shown in the test output</param>
+        /// <param name="failureDetail">Detail appended to the line when the assertion fails</param>
+        static void Report(bool ok, string testName, string failureDetail)
         {
-            if (expected.Equals(actual))
+            if (ok)
             {
                 Console.WriteLine($"  ✓ {testName}");
                 passed++;
             }
             else
             {
-                Console.WriteLine($"  ✗ {testName}: expected '{expected}', got '{actual}'");
+                Console.WriteLine($"  ✗ {testName}: {failureDetail}");
                 failed++;
             }
+        }
+
+        static void AssertEqual<T>(T expected, T actual, string testName)
+        {
+            Report(expected.Equals(actual), testName, $"expected '{expected}', got '{actual}'");
         }
 
         static void AssertTrue(bool condition, string testName)
         {
-            if (condition)
-            {
-                Console.WriteLine($"  ✓ {testName}");
-                passed++;
-            }
-            else
-            {
-                Console.WriteLine($"  ✗ {testName}: expected true, got false");
-                failed++;
-            }
+            Report(condition, testName, "expected true, got false");
         }
 
         static void AssertFalse(bool condition, string testName)
         {
-            if (!condition)
-            {
-                Console.WriteLine($"  ✓ {testName}");
-                passed++;
-            }
-            else
-            {
-                Console.WriteLine($"  ✗ {testName}: expected false, got true");
-                failed++;
-            }
+            Report(!condition, testName, "expected false, got true");
         }
 
         // ========== StringUtils tests ==========

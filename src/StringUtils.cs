@@ -11,6 +11,12 @@ namespace Landonkea
         /// <summary>
         /// Capitalize the first letter of a string.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: uppercases just <c>str[0]</c> and concatenates the rest unchanged — the rest
+        /// of the string is left as-is (e.g. "hELLO" becomes "HELLO", not "Hello"), which matches
+        /// the narrow "capitalize" meaning rather than a full title-case transform.
+        /// Edge case: null/empty input is returned unchanged rather than throwing.
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <returns>The string with the first letter capitalized</returns>
         public static string Capitalize(string str)
@@ -24,6 +30,14 @@ namespace Landonkea
         /// <summary>
         /// Convert a string to camelCase.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: scans character by character; space, hyphen, and underscore are treated as
+        /// word separators that are dropped and set a "capitalize next letter" flag, while every
+        /// other character is lowercased unless that flag is set. This means the very first
+        /// character is always lowercased (never capitalized), which is what makes the result
+        /// "camelCase" rather than "PascalCase".
+        /// Edge case: null/empty input is returned unchanged.
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <returns>The camelCase version</returns>
         public static string CamelCase(string str)
@@ -60,6 +74,15 @@ namespace Landonkea
         /// <summary>
         /// Convert a string to snake_case.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: single pass over the string. An uppercase letter gets lowercased and preceded
+        /// by an underscore (except when it's the very first character, to avoid a leading "_");
+        /// hyphens and spaces are replaced with underscores; everything else passes through as-is.
+        /// This means existing underscores and digits are left untouched, and consecutive
+        /// uppercase letters (e.g. an acronym like "HTTPServer") each get their own underscore
+        /// rather than being treated as one word.
+        /// Edge case: null/empty input is returned unchanged.
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <returns>The snake_case version</returns>
         public static string SnakeCase(string str)
@@ -95,6 +118,14 @@ namespace Landonkea
         /// <summary>
         /// Truncate a string to a maximum length with ellipsis.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: if the string already fits within <paramref name="maxLength"/> it's returned
+        /// unchanged; otherwise it's cut short so that the truncated text plus
+        /// <paramref name="suffix"/> together total exactly <paramref name="maxLength"/> characters.
+        /// Edge case: if <paramref name="maxLength"/> is shorter than <paramref name="suffix"/>,
+        /// the substring call receives a negative length and throws — callers must ensure
+        /// <c>maxLength &gt;= suffix.Length</c>.
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="maxLength">Maximum length (including ellipsis)</param>
         /// <param name="suffix">The suffix to add (default: "...")</param>
@@ -110,6 +141,11 @@ namespace Landonkea
         /// <summary>
         /// Check if a string is a palindrome.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: builds the reversed copy of the string and compares it to the (optionally
+        /// lowercased) original. This is O(n) time and O(n) extra space; it does not strip spaces
+        /// or punctuation, so "race car" is not considered a palindrome even though "racecar" is.
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="caseSensitive">Whether to consider case</param>
         /// <returns>True if the string is a palindrome</returns>
@@ -125,6 +161,11 @@ namespace Landonkea
         /// <summary>
         /// Count occurrences of a substring in a string.
         /// </summary>
+        /// <remarks>
+        /// Mechanism: repeatedly calls <see cref="string.IndexOf(string, int)"/> starting after the
+        /// end of each match, so overlapping matches are not double-counted (e.g. "aaa" contains
+        /// "aa" exactly once by this count, not twice).
+        /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="substring">The substring to count</param>
         /// <returns>The number of occurrences</returns>
