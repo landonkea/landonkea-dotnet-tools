@@ -1,17 +1,26 @@
 #!/bin/bash
-# build.sh — Compile and run C# tests
+# build.sh — Build and run C# tests via the .NET SDK
+set -e
 
-echo "=== Compiling C# files ==="
-mkdir -p build
-
-# Compile all C# files
-csc -out:build/Landonkea.dll src/*.cs -target:library
+echo "=== Building ==="
+dotnet build src
 
 echo "=== Running tests ==="
 echo ""
 
-# Run the test executable
-dotnet run --project src 2>/dev/null || mono build/Landonkea.dll 2>/dev/null || java -jar build/Landonkea.dll 2>/dev/null || echo "Note: Install .NET SDK, Mono, or use 'dotnet run' to execute tests"
+# Run outside of `set -e` so we can capture the exit code, report it, and
+# propagate it as build.sh's own exit code. Previously this line was part of
+# a `dotnet run ... || mono ... || java ... || echo "Note: ..."` fallback
+# chain: any nonzero exit from `dotnet run` (including a real test failure)
+# tripped the `||` and fell through to the next fallback, ultimately landing
+# on the always-succeeding `echo`, which meant build.sh always exited 0
+# regardless of test outcome.
+set +e
+dotnet run --project src --no-build
+test_status=$?
+set -e
 
 echo ""
 echo "=== Done ==="
+
+exit $test_status
