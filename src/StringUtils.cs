@@ -122,9 +122,16 @@ namespace Landonkea
         /// Mechanism: if the string already fits within <paramref name="maxLength"/> it's returned
         /// unchanged; otherwise it's cut short so that the truncated text plus
         /// <paramref name="suffix"/> together total exactly <paramref name="maxLength"/> characters.
-        /// Edge case: if <paramref name="maxLength"/> is shorter than <paramref name="suffix"/>,
-        /// the substring call receives a negative length and throws — callers must ensure
-        /// <c>maxLength &gt;= suffix.Length</c>.
+        /// Edge cases (chosen to fail gracefully rather than throw, since a formatting/display
+        /// helper like this getting a too-small budget is a normal occurrence, not exceptional):
+        /// if <paramref name="maxLength"/> is zero or negative, an empty string is returned — there
+        /// is no length budget for any content, suffix included. If <paramref name="maxLength"/> is
+        /// positive but still shorter than <paramref name="suffix"/> (so the suffix alone wouldn't
+        /// fit), the suffix is dropped entirely and the string is hard-truncated to
+        /// <paramref name="maxLength"/> characters with no suffix — this was chosen over throwing
+        /// (surprising for callers) or over always including a truncated suffix fragment (e.g. ".."
+        /// instead of "...", which looks like a bug rather than an intentional ellipsis). The
+        /// resulting string length never exceeds <paramref name="maxLength"/> in any case.
         /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="maxLength">Maximum length (including ellipsis)</param>
@@ -134,6 +141,12 @@ namespace Landonkea
         {
             if (str == null || str.Length <= maxLength)
                 return str;
+
+            if (maxLength <= 0)
+                return "";
+
+            if (maxLength < suffix.Length)
+                return str.Substring(0, maxLength);
 
             return str.Substring(0, maxLength - suffix.Length) + suffix;
         }

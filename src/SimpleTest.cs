@@ -28,6 +28,7 @@ namespace Landonkea.Tests
             TestCamelCase();
             TestSnakeCase();
             TestTruncate();
+            TestTruncateSmallMaxLength();
             TestPalindrome();
             TestCountOccurrences();
 
@@ -40,6 +41,7 @@ namespace Landonkea.Tests
             TestReverse();
             TestMax();
             TestMin();
+            TestFlatten();
 
             Console.WriteLine("\n========================================");
             Console.WriteLine($"Results: {passed} passed, {failed} failed, {passed + failed} total");
@@ -117,6 +119,21 @@ namespace Landonkea.Tests
             AssertEqual("Hello", StringUtils.Truncate("Hello", 8, "..."), "truncate: exact length");
         }
 
+        static void TestTruncateSmallMaxLength()
+        {
+            // maxLength < suffix.Length: previously threw ArgumentOutOfRangeException.
+            // Now: suffix is dropped and the string is hard-truncated to maxLength chars.
+            AssertEqual("He", StringUtils.Truncate("Hello, World!", 2), "truncate: maxLength(2) < suffix.Length(3), no suffix fits");
+            AssertEqual("H", StringUtils.Truncate("Hello, World!", 1), "truncate: maxLength(1) < suffix.Length(3)");
+
+            // maxLength <= 0: no budget at all, returns empty string.
+            AssertEqual("", StringUtils.Truncate("Hello, World!", 0), "truncate: maxLength 0 returns empty string");
+            AssertEqual("", StringUtils.Truncate("Hello, World!", -5), "truncate: negative maxLength returns empty string");
+
+            // Custom (longer) suffix still triggers the same guard.
+            AssertEqual("Hel", StringUtils.Truncate("Hello, World!", 3, "[...]"), "truncate: maxLength(3) < custom suffix.Length(5)");
+        }
+
         static void TestPalindrome()
         {
             AssertTrue(StringUtils.IsPalindrome("racecar"), "palindrome: racecar");
@@ -190,6 +207,38 @@ namespace Landonkea.Tests
         {
             int[] arr = { 1, 5, 3, 2, 4 };
             AssertEqual(1, ArrayUtils.Min(arr), "min: 1");
+        }
+
+        static void TestFlatten()
+        {
+            // One level of nesting (the previously-supported case) still works.
+            object[] oneLevel = { 1, new int[] { 2, 3 }, 4 };
+            var flatOneLevel = ArrayUtils.Flatten<int>(oneLevel);
+            AssertEqual(4, flatOneLevel.Length, "flatten: one level, 4 elements");
+            AssertTrue(Array.Exists(flatOneLevel, x => x == 1), "flatten: one level contains 1");
+            AssertTrue(Array.Exists(flatOneLevel, x => x == 2), "flatten: one level contains 2");
+            AssertTrue(Array.Exists(flatOneLevel, x => x == 3), "flatten: one level contains 3");
+            AssertTrue(Array.Exists(flatOneLevel, x => x == 4), "flatten: one level contains 4");
+
+            // Two-plus levels of nesting: previously silently dropped, now correctly flattened.
+            object[] deeplyNested =
+            {
+                1,
+                new int[] { 2, 3 },
+                new object[]
+                {
+                    4,
+                    new int[] { 5, 6 },
+                    new object[] { 7, 8 }
+                }
+            };
+            var flatDeep = ArrayUtils.Flatten<int>(deeplyNested);
+            AssertEqual(8, flatDeep.Length, "flatten: deeply nested, no data silently dropped (8 elements)");
+            for (int expected = 1; expected <= 8; expected++)
+            {
+                int value = expected;
+                AssertTrue(Array.Exists(flatDeep, x => x == value), $"flatten: deeply nested contains {value}");
+            }
         }
     }
 }
