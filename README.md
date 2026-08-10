@@ -4,11 +4,11 @@ A small C# utility library of dependency-free string and array helpers.
 
 ## What's here
 
-- **`src/StringUtils.cs`** — `Capitalize`, `CamelCase`, `SnakeCase`, `Truncate`,
+- **`src/StringUtils.cs`**: `Capitalize`, `CamelCase`, `SnakeCase`, `Truncate`,
   `IsPalindrome`, `CountOccurrences`
-- **`src/ArrayUtils.cs`** — `Unique`, `Chunk`, `Flatten`, `Difference`, `Intersection`,
+- **`src/ArrayUtils.cs`**: `Unique`, `Chunk`, `Flatten`, `Difference`, `Intersection`,
   `Reverse`, `Max`, `Min`
-- **`src/SimpleTest.cs`** — a hand-rolled test runner (no NUnit/xUnit) that exercises every
+- **`src/SimpleTest.cs`**: a hand-rolled test runner (no NUnit/xUnit) that exercises every
   method above and prints a pass/fail summary
 
 Every public method has an XML doc comment explaining what it does and how, so IDE

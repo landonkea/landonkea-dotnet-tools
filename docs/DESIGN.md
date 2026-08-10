@@ -1,4 +1,4 @@
-# landonkea-dotnet-tools — Design & Workflow
+# landonkea-dotnet-tools - Design & Workflow
 
 ## High-Level Overview
 

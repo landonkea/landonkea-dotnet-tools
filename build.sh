@@ -1,5 +1,5 @@
 #!/bin/bash
-# build.sh — Build and run C# tests via the .NET SDK
+# build.sh, Build and run C# tests via the .NET SDK
 set -e
 
 echo "=== Building ==="
