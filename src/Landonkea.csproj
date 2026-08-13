@@ -6,4 +6,20 @@
     <RootNamespace>Landonkea</RootNamespace>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <!--
+      Version is set here as a local-build fallback. The release workflows
+      (.github/workflows/release-rc.yml and release.yml) override it at pack
+      time with `-p:Version=...` derived from the git tag, so this number only
+      matters for `dotnet pack` run by hand on a machine with no tag checked out.
+    -->
+    <Version>0.1.0</Version>
+    <PackageId>Landonkea.Tools</PackageId>
+    <Authors>landonkea</Authors>
+    <Description>Dependency-free C# string and array utility helpers.</Description>
+    <RepositoryUrl>https://github.com/landonkea/landonkea-dotnet-tools</RepositoryUrl>
+    <PackageTags>string;array;utilities;helpers</PackageTags>
+    <IsPackable>true</IsPackable>
+  </PropertyGroup>
+
 </Project>

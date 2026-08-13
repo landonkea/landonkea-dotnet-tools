@@ -20,10 +20,9 @@ tooltips and IntelliSense show the details inline.
 ./build.sh
 ```
 
-This compiles the library and then runs the test suite via `dotnet run --project src`
-(falling back to `mono`/`java` if `dotnet` isn't available, or a `csc` compile if none of
-those are). A summary line reports how many tests passed/failed, and the script exits
-non-zero if any test failed.
+This runs `dotnet build src`, then `dotnet run --project src` to execute the test suite. A
+summary line reports how many tests passed/failed, and the script exits non-zero if any test
+failed, so it works as a CI gate (see `.github/workflows/ci.yml`).
 
 Requires the .NET SDK (`net10.0`, see `src/Landonkea.csproj`).
 
@@ -33,3 +32,8 @@ You can also run things directly with the SDK:
 dotnet run --project src    # build + run the test suite
 dotnet build src            # just build
 ```
+
+## Releasing
+
+Pre-release and stable NuGet packages are published from tags via GitHub Actions. See
+[`RELEASING.md`](./RELEASING.md) for the branching convention and exact steps.

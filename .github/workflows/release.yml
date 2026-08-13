@@ -1,0 +1,60 @@
+name: Release (stable)
+
+# Fires on tags like v1.2.0. GitHub's tag-glob matching can't cleanly exclude
+# "v1.2.0-rc.1" from a "v*.*.*" pattern (the wildcards absorb the -rc suffix
+# too), so the exclusion is enforced explicitly in the first job step instead:
+# any tag containing "-rc" is skipped here, on the assumption that
+# release-rc.yml already handled it.
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  publish-stable:
+    runs-on: ubuntu-latest
+    if: ${{ !contains(github.ref_name, '-rc') }}
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify tag is on main
+        run: |
+          git fetch origin main --quiet
+          if ! git merge-base --is-ancestor "${GITHUB_SHA}" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not point at a commit on main. Stable releases must be tagged on main."
+            exit 1
+          fi
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Build and test
+        run: bash build.sh
+
+      - name: Derive version from tag
+        id: version
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Pack
+        run: dotnet pack src -c Release -p:Version=${{ steps.version.outputs.version }} -o out
+
+      - name: Push to NuGet
+        run: dotnet nuget push "out/*.nupkg" --api-key "${{ secrets.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" out/*.nupkg \
+            --title "${GITHUB_REF_NAME}" \
+            --generate-notes
