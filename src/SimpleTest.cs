@@ -139,6 +139,9 @@ namespace Landonkea.Tests
             AssertTrue(StringUtils.IsPalindrome("racecar"), "palindrome: racecar");
             AssertFalse(StringUtils.IsPalindrome("Hello"), "palindrome: Hello");
             AssertTrue(StringUtils.IsPalindrome("Racecar"), "palindrome: case insensitive");
+
+            // Regression: null used to throw NullReferenceException (str.ToLower() on null).
+            AssertFalse(StringUtils.IsPalindrome(null), "palindrome: null returns false, no throw");
         }
 
         static void TestCountOccurrences()
@@ -146,6 +149,11 @@ namespace Landonkea.Tests
             AssertEqual(3, StringUtils.CountOccurrences("hello world", "l"), "countOccurrences: 3 l");
             AssertEqual(3, StringUtils.CountOccurrences("aaa", "a"), "countOccurrences: 3 a");
             AssertEqual(0, StringUtils.CountOccurrences("hello", "x"), "countOccurrences: 0 x");
+
+            // Regression: an empty substring used to hang forever. IndexOf("", index) "matches"
+            // at the current index with zero length, so index never advanced past it.
+            AssertEqual(0, StringUtils.CountOccurrences("hello", ""), "countOccurrences: empty substring returns 0, doesn't hang");
+            AssertEqual(0, StringUtils.CountOccurrences(null, "l"), "countOccurrences: null str returns 0");
         }
 
         // ========== ArrayUtils tests ==========
@@ -166,6 +174,12 @@ namespace Landonkea.Tests
             AssertEqual(3, chunks.Length, "chunk: 3 chunks");
             AssertEqual(2, chunks[0].Length, "chunk: first chunk size 2");
             AssertEqual(1, chunks[2].Length, "chunk: last chunk size 1");
+
+            // Regression: size 0 used to hang forever (the loop counter never advanced).
+            bool threw = false;
+            try { ArrayUtils.Chunk(arr, 0); }
+            catch (ArgumentException) { threw = true; }
+            AssertTrue(threw, "chunk: size 0 throws ArgumentException instead of hanging");
         }
 
         static void TestDifference()

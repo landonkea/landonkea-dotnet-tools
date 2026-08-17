@@ -33,12 +33,20 @@ namespace Landonkea
         /// out with <see cref="Array.Copy(Array, int, Array, int, int)"/>. The final chunk may be
         /// shorter than <paramref name="size"/> if the array length isn't an exact multiple — this
         /// is intentional (no padding) so callers never see spurious default-value elements.
+        /// The "must be greater than zero" precondition below used to be documented but never
+        /// enforced: a stride of 0 leaves the loop counter unchanged every iteration, so
+        /// Chunk(arr, 0) on a non-empty array hung forever instead of failing fast. Confirmed with
+        /// a 3-second timeout probe before adding the guard: it never returned.
         /// </remarks>
         /// <param name="arr">The input array</param>
         /// <param name="size">The size of each chunk. Must be greater than zero.</param>
         /// <returns>Array of chunks</returns>
+        /// <exception cref="ArgumentException">Thrown when size is zero or negative</exception>
         public static T[][] Chunk<T>(T[] arr, int size)
         {
+            if (size <= 0)
+                throw new ArgumentException("size must be greater than zero", nameof(size));
+
             var chunks = new List<T[]>();
 
             for (int i = 0; i < arr.Length; i += size)

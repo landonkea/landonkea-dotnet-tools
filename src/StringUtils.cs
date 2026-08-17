@@ -158,12 +158,19 @@ namespace Landonkea
         /// Mechanism: builds the reversed copy of the string and compares it to the (optionally
         /// lowercased) original. This is O(n) time and O(n) extra space; it does not strip spaces
         /// or punctuation, so "race car" is not considered a palindrome even though "racecar" is.
+        /// Edge case: null returns false (unlike every other method in this file, which returns
+        /// null/empty input unchanged, "is this a palindrome" has no unchanged value to return, and
+        /// null isn't meaningfully a palindrome), matching this file's general null-safe style
+        /// instead of throwing.
         /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="caseSensitive">Whether to consider case</param>
         /// <returns>True if the string is a palindrome</returns>
         public static bool IsPalindrome(string str, bool caseSensitive = false)
         {
+            if (str == null)
+                return false;
+
             string processed = caseSensitive ? str : str.ToLower();
             char[] arr = processed.ToCharArray();
             Array.Reverse(arr);
@@ -178,12 +185,19 @@ namespace Landonkea
         /// Mechanism: repeatedly calls <see cref="string.IndexOf(string, int)"/> starting after the
         /// end of each match, so overlapping matches are not double-counted (e.g. "aaa" contains
         /// "aa" exactly once by this count, not twice).
+        /// Edge case: null/empty <paramref name="str"/> or <paramref name="substring"/> returns 0
+        /// rather than throwing or hanging. An empty substring is the important case here:
+        /// IndexOf("", index) "matches" at the current index with zero length, so index never
+        /// advances and the loop would spin forever without this guard.
         /// </remarks>
         /// <param name="str">The input string</param>
         /// <param name="substring">The substring to count</param>
         /// <returns>The number of occurrences</returns>
         public static int CountOccurrences(string str, string substring)
         {
+            if (string.IsNullOrEmpty(str) || string.IsNullOrEmpty(substring))
+                return 0;
+
             int count = 0;
             int index = 0;
 
